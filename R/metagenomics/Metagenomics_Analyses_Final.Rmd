@@ -38,15 +38,13 @@ source("~/Documents/GitHub/Preterm_Plasmidome/GM_development/customtab.R")
 meta_data_path <- "~/Documents/GitHub/PretermPlasmidPhageProject/R/metagenomics/260816_supplementarytable1_metadata.xlsx"
 
 
-cat_var <- c("Sample_ID", "Patient", "Cohort", "Study","abx_group_updated", "BSI_exp_type", "Necrotizing_enterocolitis", "Received_antimicrobials", "Sex","Delivery_route","Maternal_ethnicity","Maternal_race","Site","Final_disposition",
+cat_var <- c("Sample_ID", "Patient", "Study","abx_group_updated","Necrotizing_enterocolitis", "Received_antimicrobials", "Sex","Delivery_route","Maternal_ethnicity","Maternal_race","Site","Final_disposition",
              "Para", "Maternal_smoking",	"Maternal_alcohol",	"Maternal_substance_abuse",	"Maternal_preeclampsia",	"Maternal_diabetes",	"Maternal_chorioamnionitis","Maternal_hypertension", "mat_inpt_antimicrobe","mat_outpt_antimicrobial","Multiple_births", "PMA_bin",
-             "BSI_status","Organism","Antimicrobial_1",	"Antimicrobial_2",	"Antimicrobial_3",	"Antimicrobial_4",
-             "SIP_status", "DOL_bin")
+             "BSI_status","SIP_status", "DOL_bin")
 
 num_var <- c("DOL","MOL","abx_exposure_count","Gestational_age_weeks", "Birthweight","Maternal_age_at_delivery","Gravida","antiviral_exposure", "aminoglycoside_exposure","penicillin_exposure","macrolide_exposure","firstgencephalosporin_exposure",
              "fourthgencephalosporin_exposure","thirdgencephalosporin_exposure","secondgencephalosporin_exposure","lincosamide_exposure",
-             "antifungal_exposure","carbapenem_exposure","other_antimicrobials_exposure","other_non_antimicrobials_exposure","glycopeptide_exposure","med_exposure_count", "morphine_exposure", "fentanyl_exposure", "surfactant_exposure", "acetaminophen_exposure", "caffeine_exposure", "cholecalciferol_vit_d__exposure",	'vitamin_a_exposure',	'famotidine_pepcid__exposure',	'iron_exposure',	'calcium_gluconate_exposure',	'dopamine_exposure',	'adenosine_exposure',	'cosyntropin_cortrosyn_acth__exposure',	'bumetanide_bumax__exposure',	'other_exposure',	'indomethacin_exposure',	'multi_vitamin_with_iron_exposure',	'lasix_exposure',	'atropine_exposure',	'dobutamine_exposure',	'sodium_chloride_exposure',	'levothyroxine_exposure',	'dexamethasone_exposure',	'phenobarbitol_exposure',	'hydrocortisone_exposure',	'ibuprofen_exposure',	'chlorathiazide_diuril__exposure',	'midazolam_versed__exposure',	'potassium_chloride_exposure',	'hepatitis_b_immune_globulin_exposure',	'citric_acid_sodium_citrate_bicitra__exposure',	'pancuronium_or_vecurionium_exposure',	'insulin_exposure',	'immunoglobulin_other_exposure',	'multi_vitamin_no_iron_exposure',	'levocarnitine_exposure',	'digoxin_exposure',	'hydraluronidase_hydase__exposure',	'lorazapam_ativan__exposure',	'sodium_bicarbonate_exposure','hydrochlorathiazide_hydrodiuril__exposure',	'spironolactone_hydrochlorathiazide_aldactazide__exposure',	'tocopherol_acetate_vit_e__exposure','cum_days_formula','cum_days_milk','frac_days_formula', 'frac_days_milk',
-             "Antimicrobial_duration_1",	"Antimicrobial_duration_2",	"Antimicrobial_duration_3",	"Antimicrobial_duration_4")
+             "antifungal_exposure","carbapenem_exposure","other_antimicrobials_exposure","other_non_antimicrobials_exposure","glycopeptide_exposure","med_exposure_count", "morphine_exposure", "fentanyl_exposure", "surfactant_exposure", "acetaminophen_exposure", "caffeine_exposure", "cholecalciferol_vit_d__exposure",	'vitamin_a_exposure',	'famotidine_pepcid__exposure',	'iron_exposure',	'calcium_gluconate_exposure',	'dopamine_exposure',	'adenosine_exposure',	'cosyntropin_cortrosyn_acth__exposure',	'bumetanide_bumax__exposure',	'indomethacin_exposure',	'multi_vitamin_with_iron_exposure',	'lasix_exposure',	'atropine_exposure',	'dobutamine_exposure',	'sodium_chloride_exposure',	'levothyroxine_exposure',	'dexamethasone_exposure',	'phenobarbitol_exposure',	'hydrocortisone_exposure',	'ibuprofen_exposure',	'chlorathiazide_diuril__exposure',	'midazolam_versed__exposure',	'potassium_chloride_exposure',	'hepatitis_b_immune_globulin_exposure',	'citric_acid_sodium_citrate_bicitra__exposure',	'pancuronium_or_vecurionium_exposure',	'insulin_exposure',	'immunoglobulin_other_exposure',	'multi_vitamin_no_iron_exposure',	'levocarnitine_exposure',	'digoxin_exposure',	'hydraluronidase_hydase__exposure',	'lorazapam_ativan__exposure',	'sodium_bicarbonate_exposure','hydrochlorathiazide_hydrodiuril__exposure',	'spironolactone_hydrochlorathiazide_aldactazide__exposure',	'tocopherol_acetate_vit_e__exposure','cum_days_formula','cum_days_milk','frac_days_formula', 'frac_days_milk')
 
 custom_colors_groups <- c("None" = "#8E949F", "Early only" = "#44637D", "Early and after" = "#AAC9ED", "Near-term" = "#613921")
 custom_colors_names <- c("ABN" = "#8E949F", "EEO" = "#44637D", "EAS" = "#AAC9ED", "Near-term" = "#613921")
@@ -355,12 +353,8 @@ adiv <- estimate_richness(ps.filt.trans, measures=c('Observed', 'Shannon'))
 #### Merge alpha diversity with metadata file ################################
 sample_data(ps_infants)$Richness <- adiv_incl_term$Observed
 sample_data(ps_infants)$Shannon <- adiv_incl_term$Shannon
-sample_data(merged_ps_filt)$Richness <- adiv$Observed
-sample_data(merged_ps_filt)$Shannon <- adiv$Shannon
-
 
 alpha_merged_meta <- data.frame(sample_data(ps_infants))
-alpha_merged_meta_pterm <- data.frame(sample_data(merged_ps_filt))
 ########################################## ------------------------- #################################
 
 counts_by_bin <- alpha_merged_meta %>%
@@ -368,7 +362,7 @@ counts_by_bin <- alpha_merged_meta %>%
   mutate(abx_group_names = droplevels(abx_group_names)) %>%
   count(DOL_bin, abx_group_names, name = "n") %>%
   group_by(DOL_bin) %>% mutate(groups_present = n_distinct(abx_group_names)) %>% ungroup()
-write.csv(counts_by_bin, "260810_noBSI_fentanyl_inpt_antimicrob/260810_adiv_comparisons_abx_exposure_n_by_group_names.csv", row.names = F)
+#write.csv(counts_by_bin, "260810_adiv_comparisons_abx_exposure_n_by_group_names.csv", row.names = F)
 
 ## There are repeat samples and differences in DOL so we need to use linear models to account for these confounders
 patient_repeats_per_DOL_bin <- alpha_merged_meta %>%
@@ -394,7 +388,7 @@ lmer_emmeans_richness_updated <- perform_emmeans_lmer(df = alpha_merged_meta, fa
                                               random_effects = c("(1|Patient)", "(1|Site)", "(1|Study)"),
                                               p.adjust.method = "BH",
                                               df_method = "kenward-roger")
-write.csv(lmer_emmeans_richness_updated$stat.test, "260811_noBSI_mat_inpt_antimicrobe/260811_lmer_emmeans_richness.csv", row.names = F)
+#write.csv(lmer_emmeans_richness_updated$stat.test, "260811_noBSI_mat_inpt_antimicrobe/260811_lmer_emmeans_richness.csv", row.names = F)
 
 ## Plot alpha diversity barplot binned by DOL 
 richness_abx_dol <- ggplot(alpha_merged_meta, aes(x = abx_group_names, y = Richness, fill = abx_group_names)) +
@@ -589,7 +583,7 @@ arg_df <- rbind(arg.full, arg.p4)
 arg_wide <- arg_df %>%
   group_by(Sample_ID_R_final, Family) %>%
   summarise(Count = sum(Count), .groups = "drop") %>%   # in case of duplicate Sample-Family rows
-  pivot_wider(names_from = Sample_ID_R_final, values_from = Count, values_fill = 0) %>%
+  tidyr::pivot_wider(names_from = Sample_ID_R_final, values_from = Count, values_fill = 0) %>%
   column_to_rownames("Family")
 
 # phyloseq expects a matrix, with taxa (Family) as rows and samples as columns
@@ -627,6 +621,12 @@ eig_vals <- pcoa_ord$values$Relative_eig
 pc1_var <- round(eig_vals[1] * 100, 1)
 pc2_var <- round(eig_vals[2] * 100, 1)
 
+arg_pcoa <- as.data.frame(pcoa_ord$vectors[,1:2])
+colnames(arg_pcoa) <- c("PCoA1_ARG", "PCoA2_ARG")
+arg_pcoa$Sample_ID_R_final <- rownames(arg_pcoa)
+
+pcoa_source_data <- merge(pcoa_source_data, arg_pcoa, by = "Sample_ID_R_final", all.x = T)
+# write.csv(pcoa_source_data, "261207_PCoA_source_data.csv", row.names = F)
 
 ##### Plot ARG PCoA ######
 pcoa_gm_dev_arg_abx <- phyloseq::plot_ordination(ps_arg.filt, pcoa_ord,
@@ -1252,6 +1252,11 @@ Beta Diversity PCoA Plots (Related to Fig. 1C, Supplementary Figs. 1F,H)
 ```{r}
 ######## Plot ordination plot #####
 gm_dev_ordination <- phyloseq::ordinate(merged_ps_filt, method='PCoA', distance='bray')
+pcoa1_2_df <- as.data.frame(gm_dev_ordination$vectors[, 1:2])
+colnames(pcoa1_2_df) <- c("PCoA1_Taxa", "PCoA2_Taxa")
+pcoa1_2_df$Sample_ID_R_final <- rownames(pcoa1_2_df)
+
+pcoa_source_data <- merge(merged_ps_filt_meta, pcoa1_2_df, by = "Sample_ID_R_final", all.x = T)
 
 pcoa_gm_dev <- phyloseq::plot_ordination(merged_ps, gm_dev_ordination,
                                          type="samples", color= "DOL_bin")+
@@ -1728,11 +1733,7 @@ medications_var <- c('med_exposure_count', 'other_non_antimicrobials_exposure',
 'acute_pancuronium_or_vecurionium_exposure','acute_insulin_exposure', "acute_multi_vitamin_no_iron_exposure", "acute_levocarnitine_exposure", "acute_digoxin_exposure", "acute_lorazapam_ativan__exposure", "acute_sodium_bicarbonate_exposure",
 'acute_antifungal_exposure', 'acute_antiviral_exposure', 'antiviral_exposure')
 
-#### Repeat measures PERMANOVA results were compiled manually ######
-# results <- read_excel("~/Documents/GitHub/PretermPlasmidPhageProject/R/metagenomics/260630_noBSI_v2/beta-diversity/PERMANOVA/260713_GM_Dev_repeat_permanova_results_combined.xlsx")
-# results$p_adj_BH <- p.adjust(results[["Pr(>F)"]], method = "BH")
-# results$p_adj_BH <- as.numeric(results$p_adj_BH)
-# write.csv(results, "260713_GM_Dev_repeat_PERMANOVA_results_combined_p_adj.csv", row.names = F)
+#### Repeat measures PERMANOVA results were compiled manually after running in high computing cluster ######
 
 results <- read_excel("~/Documents/GitHub/PretermPlasmidPhageProject/R/metagenomics/260630_noBSI_v2/beta-diversity/PERMANOVA/260713_GM_Dev_repeat_PERMANOVA_results_combined_p_adj.xlsx")
 
@@ -1822,7 +1823,7 @@ maaslin_taxa_results <- Maaslin2(input_data = pterm_infants_otu,
                                 random_effects = c("Patient", "Site", "Study"))
 
 ############ --------------- Coefficient Plots ------------------------------#############################################
-taxa_sign_out <- read_excel("~/Documents/GitHub/PretermPlasmidPhageProject/R/metagenomics/260810_noBSI_fentanyl_inpt_antimicrob/beta-diversity/MaAslin2/Taxa/significant_results.xlsx")
+taxa_sign_out <- read_excel("~/Library/CloudStorage/Box-Box/pppp/GM_development_cohort/2026_Revisions_Github_outputs/260630_noBSI_v2/beta-diversity/MaAslin2/Taxa/All_sign_var/significant_results.xlsx")
 
 num_samples <- 2208
 
@@ -1870,6 +1871,7 @@ maaslin_taxa_abxGroup$value <- factor(maaslin_taxa_abxGroup$value, levels = c("E
 x_min_lim <- (floor(min / 5) * 6) 
 x_max_lim <- (ceiling(max / 5) * 6) 
 colors_list <- c("#44637D","#AAC9ED")
+
 
 abxgroup_coeff_p <- ggplot(maaslin_taxa_abxGroup, aes(x=coef, y=species,color=value))+
   geom_point(size = 3)+
@@ -2650,9 +2652,6 @@ top_taxa <- otu_long %>%
   arrange(desc(AvgPrev)) %>%
   slice_head(n = 10) 
 
-prevalence <- otu_long %>%
-  group_by(Taxon) %>%
-
 per_group_prev <- otu_long %>%
   group_by(abx_group_names, Taxon) %>%
   summarise(AvgPrev = mean(Prevalence) * 100, 
@@ -2695,7 +2694,7 @@ top_taxa <- top_taxa_union %>% slice_head(n = 5)
 ## prevalence summary over time 
 prevalence_summary <- otu_long %>% filter(Taxon %in% top_taxa$Taxon) %>% group_by(Taxon, DOL, abx_group_names) %>% summarise(Prevalence = mean(Prevalence) * 100, .groups = "drop") %>% 
   mutate(Taxon = factor(Taxon, levels = top_taxa$Taxon))
-
+# write.csv(prevalence_summary, "261207_fig3a_sourcedata.csv", row.names = F)
 
 ## Create a custom color palette for the top 5 prevalent taxa
 custom_colors_top5 <- c("g__Escherichia" = "#9F7E59","g__Enterobacter" = "#8C2B0E", "g__Klebsiella" = "#2F4B7A", "g__Enterococcus" = "#F2A450", "g__Staphylococcus" = "#B47E83")
